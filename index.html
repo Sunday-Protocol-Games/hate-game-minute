@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Copyright 2026 Sunday Protocol Games -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Got a Minute? A game about leaving work</title>
+    <meta
+      name="description"
+      content="A free game from Humans &amp; Tax Evasion. It is Friday, you have two minutes, and everybody wants a word."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <!-- tools/build.js adds a preload for every module here. -->
+    <script type="module" src="src/page.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Got a Minute? <small>A Humans &amp; Tax Evasion Adventure</small></h1>
+        <button type="button" id="sound" aria-pressed="true">Sound</button>
+        <button type="button" id="glass" aria-pressed="true">Glass</button>
+      </header>
+
+      <div class="face">
+        <canvas
+          id="screen"
+          role="img"
+          aria-label="A blocky side-scrolling game about leaving the office. It is played by eye, and is not yet playable with a screen reader."
+        ></canvas>
+      </div>
+
+      <div class="panel">
+        <div id="stick" aria-hidden="true"><b>◀</b><b>▶</b><i id="knob"></i></div>
+        <div class="buttons">
+          <button type="button" id="phone">Phone</button>
+          <button type="button" id="jump">Jump</button>
+        </div>
+      </div>
+
+      <footer>
+        <p class="keys">
+          Arrows to run, up or space to jump, down to duck, X to pretend to be on the phone, or to
+          eat cake.
+        </p>
+        <p>
+          Malebolge Brands, Inc.* &nbsp;*Has no official hero. He was in the hallway when we got
+          here. &nbsp;<a href="https://humansandtaxevasion.com/arcade/">Humans &amp; Tax Evasion</a>
+        </p>
+      </footer>
+    </main>
+    <div id="status" role="status"></div>
+  </body>
+</html>

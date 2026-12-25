@@ -1,0 +1,194 @@
+// Copyright 2026 Sunday Protocol Games
+// SPDX-License-Identifier: Apache-2.0
+
+import { buttons as words } from '../../content/words.js';
+import { Game } from '../game/game.js';
+import { TICKS_PER_SECOND } from '../game/rules.js';
+import { createPicture } from '../picture/index.js';
+import { Sound } from '../sound/index.js';
+import { Controls } from './controls.js';
+
+const MOST_TICKS_AT_ONCE = 6;
+const PLAY_AGAIN_AFTER = 700; // milliseconds, so that a last jump doesn't start a new game
+const SYLLABLE_TICKS = 7;
+const HURRY_SECONDS = 30;
+
+const TUNES = {
+  play: 'hall',
+  elevator: 'hall',
+  talk: null,
+  meeting: 'meeting',
+  five: null,
+  car: 'car',
+  drinks: 'drinks',
+};
+
+/**
+ * Runs the game in any cabinet that has the parts for it: a canvas, `stick` with its `knob`, the
+ * buttons `jump` and `phone`, and `status`, which a screen reader reads out. `createGlass` puts the
+ * picture on the canvas: see src/glass/.
+ */
+export class Machine {
+  #parts;
+  #touch = matchMedia('(pointer: coarse)').matches;
+  #game = new Game();
+  #started = false;
+  #paused = document.hidden;
+  #endedAt = 0;
+  #lastFrameAt = 0;
+  #ticksOwed = 0;
+  #frame = 0;
+  #sound = new Sound();
+  #soundWanted;
+  #listeners = new AbortController();
+
+  constructor({ screen, createGlass, stick, knob, jump, phone, status, sound = true }) {
+    this.#parts = { jump, phone, status };
+    this.#soundWanted = sound;
+
+    const picture = document.createElement('canvas');
+    this.draw = createPicture(picture);
+    this.glass = createGlass(screen, picture);
+    this.controls = new Controls(
+      { stick, knob, jump, phone },
+      { onPress: (control) => this.#press(control), signal: this.#listeners.signal },
+    );
+    this.#listenToPage();
+
+    this.#frame = requestAnimationFrame((now) => {
+      this.#lastFrameAt = now;
+      this.#runFrame(now);
+    });
+  }
+
+  /** Resolves when the tube has warmed up, or gone dark. */
+  power(on) {
+    return this.glass.power(on);
+  }
+
+  setGlass(on) {
+    this.glass.setEffects(on);
+  }
+
+  setSound(on) {
+    this.#soundWanted = on;
+    if (!on) {
+      this.#sound.stop();
+    } else if (this.#started) {
+      this.#sound.start();
+      this.#sound.restart(TUNES[this.#game.mode]);
+    }
+  }
+
+  stop() {
+    cancelAnimationFrame(this.#frame);
+    this.#listeners.abort();
+    this.#sound.close();
+    this.glass.stop();
+  }
+
+  #listenToPage() {
+    const { signal } = this.#listeners;
+    const onVisibilityChange = () => {
+      this.#paused = document.hidden;
+      this.controls.release();
+      if (this.#paused) this.#sound.pause();
+      else this.#sound.resume();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange, { signal });
+
+    // Some phones allow sound only from the moment that a finger lifts.
+    for (const type of ['pointerup', 'touchend', 'keydown']) {
+      window.addEventListener(type, () => this.#paused || this.#sound.resume(), { signal });
+    }
+  }
+
+  /** The first press starts the game. After the end, a jump starts another. */
+  #press(control) {
+    if (!this.#started) {
+      this.#started = true;
+      if (this.#soundWanted) this.#sound.start();
+      this.#sound.restart(TUNES.play);
+      return true;
+    }
+    const rested = performance.now() - this.#endedAt > PLAY_AGAIN_AFTER;
+    if (control === 'jump' && this.#game.isOver && rested) {
+      this.#game = new Game();
+      this.controls.release();
+      this.#sound.restart(TUNES.play);
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Screens refresh at different speeds, and the game must not. Each frame adds up the time that has
+   * passed, and runs as many ticks as fit in it: usually one, and none or two now and then.
+   */
+  #runFrame(now) {
+    this.#frame = requestAnimationFrame((next) => this.#runFrame(next));
+    const elapsed = now - this.#lastFrameAt;
+    this.#lastFrameAt = now;
+    if (this.#paused) return;
+
+    this.#ticksOwed += (elapsed / 1000) * TICKS_PER_SECOND;
+    this.#ticksOwed = Math.min(MOST_TICKS_AT_ONCE, this.#ticksOwed);
+    if (this.#ticksOwed < 1) return;
+
+    while (this.#ticksOwed >= 1) {
+      this.#ticksOwed--;
+      if (this.#started) this.#tick();
+    }
+    this.draw(this.#game, { started: this.#started, touch: this.#touch });
+    this.glass.refresh();
+    this.#updateWords();
+  }
+
+  #tick() {
+    const game = this.#game;
+    game.step(this.controls.read());
+
+    for (const event of game.events) {
+      this.#sound.effect(event);
+      if (event === 'hit') navigator.vibrate?.(60);
+      if (event === 'end') this.#endedAt = performance.now();
+    }
+
+    const somebodyTalks =
+      game.mode === 'meeting' || (game.mode === 'talk' && !game.conversation.pausing);
+    if (somebodyTalks && game.ticks % SYLLABLE_TICKS === 0) this.#sound.effect('blah');
+    this.#sound.hurried = game.seconds <= HURRY_SECONDS;
+    this.#sound.play(TUNES[game.mode]);
+  }
+
+  /** The buttons say what they would do now. */
+  #updateWords() {
+    const game = this.#game;
+    const { jump, phone, status } = this.#parts;
+    const pausing = game.mode === 'talk' && game.conversation.pausing;
+    const doorsOpen = game.mode === 'elevator' && !game.elevator.shut;
+
+    setText(jump, jumpWord(game));
+    setText(phone, game.cake.held ? words.eat : words.phone);
+    jump.toggleAttribute('data-now', pausing || doorsOpen);
+    setText(status, endingWords(game));
+  }
+}
+
+function jumpWord({ isOver, mode, patience }) {
+  if (isOver) return words.again;
+  if (mode === 'talk') return patience > 0 ? words.anyway : words.sure;
+  if (mode === 'elevator') return words.close;
+  if (mode === 'meeting') return words.nod;
+  return words.jump;
+}
+
+function endingWords({ mode, seconds }) {
+  if (mode === 'car') return words.won(seconds);
+  return mode === 'drinks' ? words.stayed : '';
+}
+
+/** Writing the same text again would make some screen readers say it again. */
+function setText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}

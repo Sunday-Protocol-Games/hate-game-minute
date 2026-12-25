@@ -1,0 +1,16 @@
+{
+  "name": "got-a-minute",
+  "version": "0.4.1",
+  "description": "A blocky side-scroller about leaving work.",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node tools/serve.js",
+    "test": "node --test",
+    "build": "node tools/build.js"
+  }
+}

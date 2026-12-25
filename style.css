@@ -1,0 +1,354 @@
+/* Copyright 2026 Sunday Protocol Games */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  height: 100%;
+  background: #0a0606;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #3c0c12, #0a0606 75%);
+  color: #f6e9e2;
+  font:
+    16px/1.4 Archivo,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
+
+button {
+  min-height: 2.75rem;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 3px solid #ffd0a8;
+  outline-offset: 3px;
+}
+
+/* The cabinet: a sign, the screen, the controls, and the small print. */
+
+main {
+  height: 100%;
+  max-width: 70rem;
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  background: linear-gradient(90deg, #3c0c12, #5a1219 6%, #4a0f16 50%, #5a1219 94%, #3c0c12);
+  box-shadow:
+    0 0 0 2px #000,
+    0 0 70px #000;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem clamp(0.7rem, 2vw, 1.6rem);
+  background: linear-gradient(#ffcf8a, #ff9a54 60%, #e96a35);
+  color: #2a0608;
+}
+
+h1 {
+  margin: 0 auto 0 0;
+  font-size: clamp(1.25rem, 1rem + 1.6vw, 2.2rem);
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+h1 small {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+header button {
+  padding: 0.2rem 0.8rem;
+  border: 2px solid #2a0608;
+  border-radius: 0.4rem;
+  background: none;
+  font-weight: 750;
+  touch-action: manipulation;
+}
+
+header [aria-pressed='true'] {
+  background: #2a0608;
+  color: #ffcf8a;
+}
+
+header :focus-visible {
+  outline-color: #2a0608;
+}
+
+footer {
+  padding: 0.35rem 1rem 0.5rem;
+  background: #171414;
+  color: #cbb8ae;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+footer p {
+  margin: 0;
+}
+
+footer a {
+  display: inline-block;
+  padding: 0.45rem 0;
+  color: inherit;
+}
+
+/* The screen keeps the shape of the picture, and is as large as fits. */
+
+.face {
+  position: relative;
+  container-type: size;
+  background: #0b0808;
+  box-shadow: inset 0 0 40px #000;
+}
+
+#screen {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw - 1.2rem, (100cqh - 1.2rem) * 1.412);
+  aspect-ratio: 680 / 481;
+  border-radius: 1.8rem;
+  box-shadow:
+    0 0 0 0.3rem #0d0b0b,
+    0 0 0 calc(0.3rem + 2px) #332b2a,
+    0 0 60px #ff8a4a22;
+}
+
+/* The controls. Their sizes are set by a thumb. */
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.8rem clamp(0.8rem, 3vw, 2rem);
+  border-top: 3px solid #0009;
+  background: linear-gradient(#2a2524, #171414);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#stick {
+  position: relative;
+  width: min(100%, 11rem);
+  height: 8.4rem;
+  border: 2px solid #6d625e;
+  border-radius: 1.2rem;
+  background: #0f0b0a;
+  cursor: grab;
+  touch-action: none;
+}
+
+#stick b {
+  position: absolute;
+  top: 50%;
+  left: 0.4rem;
+  translate: 0 -50%;
+  color: #8b8480;
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+#stick b + b {
+  left: auto;
+  right: 0.4rem;
+}
+
+#stick::after {
+  content: '▼';
+  position: absolute;
+  inset: auto 0 0.3rem;
+  color: #8b8480;
+  text-align: center;
+}
+
+#knob {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a6a, #c8301f 60%, #7c1710);
+  box-shadow: 0 5px 0 #0008;
+  pointer-events: none;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.buttons button {
+  border: 0;
+  border-radius: 50%;
+  color: #1a0606;
+  font-weight: 850;
+}
+
+#jump {
+  width: 6rem;
+  height: 6rem;
+  background: radial-gradient(circle at 38% 30%, #ff8a6a, #ff5a36 55%, #b5351a);
+  box-shadow: 0 6px 0 #5e1a10;
+}
+
+/* Lit when a jump would do something else, and now is the time. */
+#jump[data-now] {
+  background: radial-gradient(circle at 38% 30%, #d3ffd0, #8fd98a 55%, #4c9a48);
+  box-shadow: 0 6px 0 #1f5a22;
+}
+
+#phone {
+  width: 4.8rem;
+  height: 4.8rem;
+  background: radial-gradient(circle at 38% 30%, #ffe9a8, #e8b83a 55%, #a87c18);
+  box-shadow: 0 6px 0 #6b4d0c;
+}
+
+.buttons button:active {
+  translate: 0 4px;
+  box-shadow: 0 2px 0 #5e1a10;
+}
+
+/* Read out by a screen reader, and not shown. */
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* With a mouse, there are keys as well, so the controls can be smaller. */
+
+@media (hover: hover) and (pointer: fine) {
+  .panel {
+    padding-block: 0.5rem;
+  }
+
+  #stick {
+    height: 5.4rem;
+  }
+
+  #knob {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  #jump {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  #phone {
+    width: 4.4rem;
+    height: 4.4rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}
+
+@media (max-width: 23em) {
+  .panel {
+    gap: 0.6rem;
+    padding-inline: 0.6rem;
+  }
+
+  .buttons {
+    gap: 0.5rem;
+  }
+
+  #stick {
+    height: 7rem;
+  }
+
+  #knob {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+
+  #jump {
+    width: 5.2rem;
+    height: 5.2rem;
+  }
+
+  #phone {
+    width: 4rem;
+    height: 4rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* A phone on its side: the stick to the left of the screen, and the buttons to the right. */
+
+@media (orientation: landscape) and (max-height: 34em) {
+  main {
+    max-width: none;
+    grid-template: auto minmax(0, 1fr) / 9rem minmax(0, 1fr) 7.4rem;
+  }
+
+  header {
+    grid-column: 1 / -1;
+    padding-block: 0.1rem;
+  }
+
+  header button {
+    min-height: 2.2rem;
+  }
+
+  h1 {
+    font-size: 1.1rem;
+  }
+
+  footer {
+    display: none;
+  }
+
+  .panel {
+    display: contents;
+  }
+
+  .face {
+    grid-area: 2 / 2;
+  }
+
+  #stick {
+    grid-area: 2 / 1;
+    align-self: center;
+    width: 8.2rem;
+    margin: auto;
+  }
+
+  .buttons {
+    grid-area: 2 / 3;
+    flex-direction: column-reverse;
+    margin: auto;
+  }
+}

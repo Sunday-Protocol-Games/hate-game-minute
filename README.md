@@ -1,0 +1,91 @@
+<p align="center">
+  <img src="art/banner.jpg" alt="The box of Got a Minute?, a Humans &amp; Tax Evasion adventure. On its cover, a bearded man runs from an enormous clock and three demons with paperwork. Beside it, on an old television, is the game." width="960">
+</p>
+
+# Got a Minute?
+
+**A Humans & Tax Evasion Adventure**
+
+It's Friday, you have two minutes, and everybody wants a word.
+
+This is a blocky side-scroller about leaving work. Run, jump over your colleagues, duck under their arms, and wait
+for a pause to say "anyway". Nobody can lose: at five o'clock, there are drinks. For mature audiences, 13 and up.
+
+It's one of the games of the tabletop roleplaying game
+[Humans & Tax Evasion](https://humansandtaxevasion.com)™, in which demons play humans.
+
+<p align="center">
+  <img src="art/talk.png" alt="Caught by a colleague. The game says: jump to say anyway" width="312">
+  <img src="art/chair.png" alt="Leaping from an office chair, over a pit with a meeting in it" width="312">
+  <img src="art/elevator.png" alt="Waiting for the elevator to close, while somebody runs for it" width="312">
+</p>
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22 or later. There is nothing to install.
+
+```shell
+npm run dev      # in a browser, at http://localhost:4350/
+npm test
+npm run build    # writes dist/, which any web server can serve
+```
+
+## Read it
+
+The code is meant to be read. It's plain JavaScript, with no framework, no game engine and no packages: the
+picture is drawn in blocks, the sound is made from square waves, and the old television is a shader.
+[How it works](docs/how-it-works.md) is a tour.
+
+| Folder         | What's in it                                                      |
+| -------------- | ----------------------------------------------------------------- |
+| `src/game/`    | The rules, sixty ticks a second. They know nothing about a screen |
+| `src/picture/` | Draws the game, 160 blocks by 110                                 |
+| `src/sound/`   | A bad sound chip, on purpose                                      |
+| `src/glass/`   | Shows any canvas on an old television                             |
+| `src/machine/` | The keys, the stick, and the loop that runs it all                |
+| `content/`     | The writing, the figures and the tunes                            |
+| `art/`         | The box, the logos and the screenshots                            |
+| `test/`        | Plays the game several hundred times, well and badly              |
+
+## Rules for changing it
+
+- Nothing that must be read blinks.
+- Whatever costs time or patience says so when it happens, over his head, and again in the count at the end.
+- The controls are never taken away unless the player can see what is holding him.
+- Somebody who knows how gets out with time to spare. Somebody new often does. `npm test` says how often.
+
+## What it can't do yet
+
+It's played by eye, and somebody who uses a screen reader can't play it.
+
+## Privacy and security
+
+The game has no accounts, no server and no trackers, and it stores nothing.
+
+Each change is tested and scanned, and the scans run again every week. The
+[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/Sunday-Protocol-Games/hate-game-minute) for this
+repository is public. To report a problem, see the
+[security policy](https://github.com/Sunday-Protocol-Games/.github/blob/main/SECURITY.md).
+
+## License
+
+The code is under the [Apache License 2.0](LICENSE-APACHE-2.0.txt). The writing, figures, music, names and
+characters are not licensed. [LICENSE.md](LICENSE.md) says which files are which.
+
+AI tools helped to make the code and the pictures, under a human's direction.
+
+---
+
+<p align="center">
+  <a href="https://humansandtaxevasion.com"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="art/hte-initials-on-dark.svg">
+    <img src="art/hte-initials-on-light.svg" alt="Humans &amp; Tax Evasion" height="90">
+  </picture></a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/Sunday-Protocol-Games"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="art/spg-full-light-ink.svg">
+    <img src="art/spg-full-dark-ink.svg" alt="Sunday Protocol Games" height="90">
+  </picture></a>
+</p>
+
+<p align="center"><sub>Sunday Protocol Games™ and Humans &amp; Tax Evasion™ are trademarks of their owner.</sub></p>
