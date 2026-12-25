@@ -1,5 +1,6 @@
 <p align="center">
-  <img src="art/banner.jpg" alt="The box of Got a Minute?, a Humans &amp; Tax Evasion adventure. On its cover, a bearded man runs from an enormous clock and three demons with paperwork. Beside it, on an old television, is the game." width="960">
+  <img src="art/banner.jpg" alt="A rendering made to look like a photograph: the box of Got a Minute?, a Humans &amp; Tax Evasion adventure, stands on a wooden desk beside an old monitor that is running the game. On its cover, a bearded man runs from an enormous clock and three demons with paperwork." width="960">
+  <br><sub>There is no box. The game is real, and it is free.</sub>
 </p>
 
 # Got a Minute?
