@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { lines, popups } from '../content/words.js';
 import { Game } from '../src/game/game.js';
-import { wayOut } from '../src/game/level.js';
+import { wayBack, wayOut } from '../src/game/level.js';
 import { jumpSpeed } from '../src/game/player.js';
 import { FULL_PATIENCE, GRAVITY, GROUND, TIME_LIMIT } from '../src/game/rules.js';
 import { beginner, cat, expert, play } from './players.js';
 
 const right = () => ({ right: true });
+const left = () => ({ left: true });
 const nothing = () => ({});
 
 /** The same office on a day when nobody else came in. */
@@ -26,6 +27,11 @@ const emptyOffice = {
   cake: 0,
 };
 
+const emptyWayBack = { ...wayBack };
+for (const name of ['walkers', 'leaners', 'invitations', 'chairs', 'cans', 'geese', 'pits']) {
+  emptyWayBack[name] = [];
+}
+
 function stepUntil(game, isDone, player = nothing) {
   for (let tick = 0; !isDone(game); tick++) {
     assert.ok(tick < 5000, 'it never happened');
@@ -39,15 +45,26 @@ function caughtByWalker() {
   return game;
 }
 
-test('somebody who knows how gets to the car', () => {
-  assert.equal(play(new Game(), expert).mode, 'car');
+test('somebody who knows how gets to the car, and then to the keys', (t) => {
+  for (const [level, ending] of [
+    [wayOut, 'car'],
+    [wayBack, 'sure'],
+  ]) {
+    const game = play(new Game(level), expert);
+    t.diagnostic(`${ending}: ${game.seconds} seconds to spare`);
+    assert.equal(game.mode, ending);
+  }
 });
 
 test('somebody new often gets there, and often does not', (t) => {
-  const games = Array.from({ length: 200 }, (_, seed) => play(new Game(), beginner(seed + 1)));
-  const won = games.filter((game) => game.mode === 'car').length;
-  t.diagnostic(`${won} of ${games.length} beginners got out`);
-  assert.ok(won > 40 && won < 190);
+  for (const level of [wayOut, wayBack]) {
+    const games = Array.from({ length: 200 }, (_, seed) =>
+      play(new Game(level), beginner(seed + 1)),
+    );
+    const won = games.filter((game) => game.mode !== 'drinks').length;
+    t.diagnostic(`${won} of ${games.length} beginners got ${level.heading > 0 ? 'out' : 'back'}`);
+    assert.ok(won > 40 && won < 190);
+  }
 });
 
 test('doing nothing ends in drinks, when the clock says so', () => {
@@ -59,8 +76,9 @@ test('doing nothing ends in drinks, when the clock says so', () => {
 
 test('a cat on the keyboard always finishes, and never leaves the building by the floor', () => {
   for (let seed = 1; seed <= 300; seed++) {
-    const typing = cat(seed);
-    const game = play(new Game(), (current, tick) => {
+    const level = seed % 2 ? wayOut : wayBack;
+    const typing = cat(seed, level.heading);
+    const game = play(new Game(level), (current, tick) => {
       const { x, y } = current.player;
       assert.ok(x >= 0 && x <= wayOut.length && y <= GROUND + 15, `at ${x}, ${y}`);
       assert.ok(current.patience >= 0 && current.patience <= FULL_PATIENCE);
@@ -156,7 +174,7 @@ test('pressing the button shuts the elevator in time, and waiting politely does 
 
 test('the goodbye takes four goodbyes', () => {
   const game = new Game(emptyOffice);
-  game.leftWall = wayOut.lobby;
+  game.downstairs = true;
   game.player.x = wayOut.goodbye - 40;
   stepUntil(game, () => game.mode === 'talk', right);
   for (let goodbye = 1; goodbye <= 4; goodbye++) {
@@ -185,4 +203,107 @@ test('the wide pit needs the chair, and the narrow ones do not, even with a pile
   assert.ok(ticksInAir(0) * onFoot < wide.width - 4);
   assert.ok(ticksInAir(0) * onChair > wide.width);
   assert.ok(ticksInAir(2) * onFoot > narrow.width - 4);
+});
+
+/** Presses the keys of an extension, one at a time, with the phone held. */
+function dial(game, ...keys) {
+  game.step();
+  for (const key of keys) {
+    game.step({ phone: true, [key]: true });
+    game.step({ phone: true });
+  }
+}
+
+test('a badge reader wants him to hold still, and starts again if he moves', () => {
+  const game = new Game({ ...emptyWayBack, start: 1750 });
+  stepUntil(game, () => game.waitingAt, left);
+  for (let tick = 0; tick < 50; tick++) game.step();
+  assert.ok(game.doors[0].read >= 50);
+  game.step({ left: true });
+  assert.equal(game.doors[0].read, 0);
+  stepUntil(game, () => game.doors[0].open);
+  stepUntil(game, () => game.player.x < 1680, left);
+});
+
+test('nobody gets past a shut door, on foot, in the air or on a chair', () => {
+  for (const player of [left, (_, tick) => ({ left: true, jump: tick % 7 === 0 })]) {
+    const game = new Game({ ...emptyWayBack, start: 1780, chairs: [1745] });
+    for (let tick = 0; tick < 400; tick++) {
+      game.step(player(game, tick));
+      assert.ok(game.player.x > 1700);
+    }
+  }
+});
+
+test('the closet: ten seconds of doing nothing, and answering the door loses count', () => {
+  const game = new Game({ ...emptyWayBack, start: 500 });
+  stepUntil(game, () => game.mode === 'closet', left);
+  stepUntil(
+    game,
+    () => game.closet.step === 'count',
+    (_, tick) => ({ jump: tick % 2 === 0 }),
+  );
+  stepUntil(game, () => game.closet.knock);
+  game.step({ jump: true });
+  assert.equal(game.closet.count, 0);
+  assert.equal(game.tasks, 1);
+
+  stepUntil(game, () => game.closet.step === 'on');
+  game.step({ jump: true });
+  assert.equal(game.mode, 'play');
+  assert.equal(game.outage, false);
+  assert.ok(game.doors[2].open);
+});
+
+test('once he has his keys, nothing that is pressed can stop him from saying "sure"', () => {
+  const game = new Game({ ...emptyWayBack, start: 60, doors: [] });
+  stepUntil(game, () => game.mode === 'leaving', left);
+  const { ticksLeft } = game;
+  const everything = { left: true, right: true, jump: true, down: true, phone: true };
+  const said = new Set();
+  stepUntil(
+    game,
+    () => game.isOver,
+    (_, tick) => {
+      if (game.speech) said.add(game.speech.text);
+      return tick % 2 ? everything : {};
+    },
+  );
+  assert.equal(game.mode, 'sure');
+  assert.ok(said.has(lines.sure));
+  assert.equal(game.ticksLeft, ticksLeft);
+});
+
+test('extensions: lunch stops the clock, energy keeps patience, and nobody stops a goose', () => {
+  const lunch = new Game(emptyOffice);
+  dial(lunch, 'down', 'down', 'left', 'right');
+  const { ticksLeft } = lunch;
+  for (let tick = 0; tick < 100; tick++) lunch.step();
+  assert.equal(lunch.ticksLeft, ticksLeft);
+
+  const energy = new Game(emptyOffice);
+  dial(energy, 'down', 'down', 'down', 'left');
+  const { patience } = energy;
+  energy.losePatience(3);
+  assert.equal(energy.patience, patience);
+
+  const goose = new Game({ ...emptyOffice, walkers: [90], leaners: [130] });
+  dial(goose, 'down', 'left', 'down', 'right');
+  stepUntil(goose, () => goose.player.x > 200, right);
+  assert.equal(goose.mode, 'play');
+});
+
+test('extensions: the shuttle goes to the end of either way, and volunteers get work', () => {
+  for (const [level, mode] of [
+    [emptyOffice, 'car'],
+    [emptyWayBack, 'leaving'],
+  ]) {
+    const game = new Game(level);
+    dial(game, 'down', 'right', 'down', 'left');
+    assert.equal(game.mode, mode);
+    if (mode === 'leaving') assert.equal(game.player.x, wayBack.desk);
+  }
+  const volunteer = new Game(emptyOffice);
+  dial(volunteer, 'down', 'down', 'right', 'left');
+  assert.equal(volunteer.tasks, 5);
 });

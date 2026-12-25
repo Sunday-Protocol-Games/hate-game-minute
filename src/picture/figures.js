@@ -14,7 +14,7 @@ const MOST_PAPERS = 9;
 /** Everything that moves, from the back of the picture to the front. */
 export function drawFigures(pen, camera, game) {
   const { elevator, level } = game;
-  const elevatorInView = game.leftWall === 0 && camera.sees(level.elevator - 18, 40);
+  const elevatorInView = !game.downstairs && camera.sees(level.elevator - 18, 40);
 
   if (elevatorInView) drawElevator(pen, camera, game);
   drawThings(pen, camera, game);
@@ -56,8 +56,8 @@ function drawGoose(pen, camera, goose) {
 
 function drawTalker(pen, camera, game, talker) {
   if (!camera.sees(talker.x - 16, 32)) return;
-  // Those downstairs can't be seen from upstairs, though they are only a little to the right.
-  if (game.leftWall === 0 && talker.x > game.level.elevator) return;
+  // Upstairs and downstairs are side by side, and neither can be seen from the other.
+  if (talker.x < game.leftWall || talker.x > game.rightWall) return;
 
   const x = camera.toScreen(talker.x);
   if (talker.kind === 'leaner') {
@@ -65,7 +65,8 @@ function drawTalker(pen, camera, game, talker) {
     return;
   }
 
-  const walking = talker.state === 'walking' && !talker.dazed && game.mode === 'play';
+  const moving = game.mode === 'play' || game.mode === 'leaving';
+  const walking = talker.state === 'walking' && !talker.dazed && moving;
   drawDemon(pen, x, {
     flipped: isFlipped(game, talker),
     nodding: isTalking(game, talker) && Math.floor(game.ticks / 8) % 2 === 1,
@@ -77,8 +78,8 @@ function drawTalker(pen, camera, game, talker) {
   }
 }
 
-function isFlipped({ conversation, player, ticks }, talker) {
-  if (talker.kind === 'goodbye') return true;
+function isFlipped({ conversation, level, player, ticks }, talker) {
+  if (talker.kind === 'goodbye') return level.heading > 0;
   if (talker.dazed > 120) return Math.floor(ticks / 8) % 2 === 0; // looking both ways for him
   if (conversation?.talker === talker) return player.x < talker.x;
   return talker.facing < 0;
@@ -89,7 +90,7 @@ function isTalking({ conversation }, talker) {
   return conversation?.talker === talker && !conversation.pausing;
 }
 
-function drawDemon(pen, x, { flipped, nodding = false, stride = 0 }) {
+export function drawDemon(pen, x, { flipped, nodding = false, stride = 0 }) {
   const legs = Math.floor(stride / 5) % 2 ? 'demonStriding' : 'demonStanding';
   pen.figure('demon', x - 5, GROUND - DEMON_HEIGHT - (nodding ? 1 : 0), flipped);
   pen.figure(legs, x - 5, GROUND - 6, flipped);
@@ -118,6 +119,11 @@ function drawPlayer(pen, camera, game) {
   const x = camera.toScreen(player.x) - 5;
   const y = Math.round(player.y) - 23;
   const flipped = player.facing < 0;
+  if (game.extensions.has('goose')) {
+    const bob = Math.floor(player.stride / 4) % 2;
+    pen.figure('goose', x, y + 14 - bob, flipped);
+    return;
+  }
   const carrying = game.tasks > 0 || game.cake.held;
 
   if (player.chair) {
@@ -136,6 +142,14 @@ function drawPlayer(pen, camera, game) {
     pen.figure(legsOf(player), x, y + 17, flipped);
   }
   if (!player.ducking && !player.onPhone) drawPapers(pen, game, x, y, flipped);
+}
+
+/** In a room without a camera: `y` is where his feet are. */
+export function drawStandingPlayer(pen, game, x, y, striding) {
+  pen.figure('face', x, y - 24, true);
+  pen.figure(game.tasks > 0 ? 'bodyWithPapers' : 'body', x, y - 12, true);
+  pen.figure(striding ? 'legsApart' : 'legsStanding', x, y - 6, true);
+  drawPapers(pen, game, x, y - 23, true);
 }
 
 function legsOf(player) {
@@ -160,7 +174,7 @@ function drawElevator(pen, camera, { elevator, level }) {
   pen.box(x - 14, 46, 28, 41, '#7a7468');
   pen.box(x - 12, 49, 24, 38, '#4a4440');
   pen.box(x - 4, 39, 8, 6, BLACK);
-  pen.box(x - 2, 41, 4, 2, elevator?.shut ? BRIGHT_RED : GREEN);
+  pen.box(x - 2, 41, 4, 2, elevator?.shut || level.outage ? BRIGHT_RED : GREEN);
 }
 
 function drawDoors(pen, camera, { elevator, level }) {

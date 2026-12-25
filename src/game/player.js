@@ -1,10 +1,13 @@
 // Copyright 2026 Sunday Protocol Games
 // SPDX-License-Identifier: Apache-2.0
 
-import { pitAt } from './level.js';
+import { waitAtDoor } from './doors.js';
+import { pitAt, placeAt } from './level.js';
 import { fallIntoMeeting } from './meeting.js';
 import { callElevator } from './elevator.js';
 import { CHAIR_HEIGHT, GRAVITY, GROUND } from './rules.js';
+import { startStairs } from './stairs.js';
+import { findKeys } from './sure.js';
 import { eatCake, touchThings } from './things.js';
 
 const RUN_SPEED = 0.95;
@@ -22,13 +25,13 @@ const CHAIR_SLOWEST = 0.7;
 const PIT_DEPTH = 14;
 const CAKE_WEIGHT = 1.5;
 
-export function newPlayer() {
+export function newPlayer({ start, heading }) {
   return {
-    x: 40,
+    x: start,
     y: GROUND, // his feet
     speedX: 0,
     speedY: 0,
-    facing: 1,
+    facing: heading,
     stride: 0,
     ducking: false,
     onPhone: false,
@@ -49,7 +52,8 @@ export function movePlayer(game, keys, jump) {
   if (player.chair) rideChair(game, jump);
   else walk(game, keys, jump);
 
-  player.x = Math.max(game.leftWall + 6, player.x);
+  player.x = Math.max(game.leftWall + 6, Math.min(game.rightWall - 6, player.x));
+  waitAtDoor(game, keys);
   if (Math.abs(player.speedX) > 0.05) player.stride += Math.abs(player.speedX);
 
   fall(game);
@@ -92,7 +96,7 @@ function walk(game, keys, jump) {
 function startJump(game) {
   const weight = game.tasks + (game.cake.held ? CAKE_WEIGHT : 0);
   game.player.speedY = jumpSpeed(weight);
-  game.event('jump');
+  game.event(game.extensions.has('goose') ? 'honk' : 'jump');
 }
 
 function rideChair(game, jump) {
@@ -169,27 +173,39 @@ function sit(game, chair) {
   game.event('chair');
 }
 
-/** Notices where he is: a new place, something to remark on, the elevator, the car. */
+/** Notices where he is: a new place, something to remark on, or the end of a floor. */
 function lookAround(game) {
   const { level, player } = game;
 
-  while (level.places[game.place + 1] && player.x > level.places[game.place + 1].from) {
-    game.place++;
-    game.say(level.places[game.place].name, 130, 'place');
+  const place = placeAt(level, player.x);
+  if (place !== game.place) {
+    game.place = place;
+    game.say(level.places[place].name, 130, 'place');
   }
 
   const remark = level.remarks[game.nextRemark];
-  if (remark && player.x > remark.x) {
+  if (remark && (player.x - remark.x) * level.heading > 0) {
     if (!game.speech) game.say(remark.text, 170);
     game.nextRemark++;
   }
 
-  const upstairs = game.leftWall === 0;
-  if (upstairs && player.x >= level.elevator) {
+  if (level.heading > 0) lookForCar(game);
+  else lookForDesk(game);
+}
+
+function lookForCar(game) {
+  const { downstairs, level, player } = game;
+  if (!downstairs && player.x >= level.elevator) {
     callElevator(game);
   } else if (player.x >= level.car) {
     player.x = level.car;
     player.y = GROUND;
     game.end('car');
   }
+}
+
+function lookForDesk(game) {
+  const { downstairs, level, player } = game;
+  if (downstairs && player.x <= level.lobby + 16) startStairs(game);
+  else if (!downstairs && player.x <= level.desk) findKeys(game);
 }

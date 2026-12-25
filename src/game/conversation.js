@@ -1,7 +1,7 @@
 // Copyright 2026 Sunday Protocol Games
 // SPDX-License-Identifier: Apache-2.0
 
-import { goodbyes, lines } from '../../content/words.js';
+import { lines } from '../../content/words.js';
 import { arriveInLobby } from './elevator.js';
 import { GRAVITY, GROUND } from './rules.js';
 
@@ -73,6 +73,7 @@ function land(player) {
 function reply(game) {
   const { conversation } = game;
   const isGoodbye = conversation.talker.kind === 'goodbye';
+  const { atTheDoor } = game.level.words;
 
   if (game.patience === 0) {
     game.addTask();
@@ -82,9 +83,9 @@ function reply(game) {
 
   game.anyways++;
   game.event('free');
-  if (isGoodbye && conversation.round + 1 < goodbyes.length) {
+  if (isGoodbye && conversation.round + 1 < atTheDoor.length) {
     conversation.round++;
-    conversation.sentences = goodbyes[conversation.round];
+    conversation.sentences = atTheDoor[conversation.round];
     conversation.sentence = 0;
     startSentence(conversation);
   } else {

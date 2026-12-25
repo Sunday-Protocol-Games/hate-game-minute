@@ -3,13 +3,15 @@
 
 import { screen as words } from '../../content/words.js';
 import { colors } from '../../content/figures.js';
+import { READING_TICKS } from '../game/doors.js';
 import { GROUND } from '../game/rules.js';
-import { BLACK, ORANGE, YELLOW } from './colors.js';
+import { BLACK, BRIGHT_GREEN, HOT_RED, ORANGE, YELLOW } from './colors.js';
 import { WIDTH } from './pen.js';
 
 const CEILING = 18;
 const RAIL = 58; // where the wall changes color
 const FLOOR_HEIGHT = 9;
+const DARK = 'rgba(28, 4, 12, 0.55)'; // laid over the picture while the network is down
 
 // Hell shows at the top of every wall. No human has mentioned it.
 const ROCKS = [5, 9, 6, 12, 7, 4, 10, 6];
@@ -131,7 +133,52 @@ export function drawScenery(pen, camera, game) {
   for (const x of level.leaners) drawDoorway(pen, camera, x);
   drawExit(pen, camera, level.exit);
   drawCar(pen, camera, level.car);
+  if (level.heading < 0) drawWayBack(pen, camera, game);
+  if (game.outage && !game.downstairs) pen.box(0, CEILING, WIDTH, 96 - CEILING, DARK);
   for (const pit of level.pits) drawPit(pen, camera, pit);
+}
+
+/** What he only meets on the way back: the stairs, the doors that are shut, and his desk. */
+function drawWayBack(pen, camera, game) {
+  const { doors, level } = game;
+  if (camera.sees(level.lobby, 30)) {
+    const x = camera.toScreen(level.lobby);
+    pen.box(x + 2, 46, 24, 41, '#8a5a34');
+    pen.box(x + 5, 49, 18, 38, BLACK);
+    pen.box(x, 36, 28, 8, '#1f6b3a');
+    pen.text(words.stairs, x + 3, 38, '#eafff0');
+  }
+  for (const door of doors) drawBadgeDoor(pen, camera, door);
+  if (camera.sees(0, 40)) drawDesk(pen, camera);
+}
+
+function drawBadgeDoor(pen, camera, { dead, open, read, x: position }) {
+  if (!camera.sees(position - 4, 24)) return;
+  const x = camera.toScreen(position);
+  pen.box(x - 4, CEILING, 8, 14, '#8f9a94');
+  if (!open) pen.box(x - 3, 32, 6, 55, '#a09888');
+  pen.box(x + 5, 44, 8, 11, BLACK);
+  const lights = Math.floor((read / READING_TICKS) * 4);
+  for (let light = 0; light < 4; light++) {
+    const isLit = open || light < lights;
+    pen.box(x + 6 + (light % 2) * 4, 46 + Math.floor(light / 2) * 4, 2, 2, lightColor(isLit, dead));
+  }
+}
+
+function lightColor(isLit, isDead) {
+  if (isLit) return BRIGHT_GREEN;
+  return isDead ? '#4a4440' : HOT_RED;
+}
+
+function drawDesk(pen, camera) {
+  const x = camera.toScreen(4);
+  pen.box(x, 72, 32, 3, '#8a5a34');
+  pen.box(x + 2, 75, 2, 12, '#6e4526');
+  pen.box(x + 28, 75, 2, 12, '#6e4526');
+  pen.box(x + 3, 53, 24, 17, '#c9b79c');
+  pen.box(x + 5, 55, 20, 12, '#1c2c5a');
+  pen.box(x + 7, 63, 16, 2, '#4a5a8a');
+  pen.box(x + 7, 63, 15, 2, BRIGHT_GREEN);
 }
 
 function drawPlace(pen, camera, game, place, to) {

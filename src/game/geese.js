@@ -29,7 +29,9 @@ export function moveGeese(game) {
       goose.stride += SPEED;
     }
 
-    if (!player.immune && Math.abs(distance) < 7 && player.y > GROUND - 9) honk(game, goose);
+    // A goose knows a goose.
+    const safe = player.immune || game.extensions.has('goose');
+    if (!safe && Math.abs(distance) < 7 && player.y > GROUND - 9) honk(game, goose);
   }
 }
 

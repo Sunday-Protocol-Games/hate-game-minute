@@ -3,6 +3,7 @@
 
 import { buttons as words } from '../../content/words.js';
 import { Game } from '../game/game.js';
+import { wayBack, wayOut } from '../game/level.js';
 import { TICKS_PER_SECOND } from '../game/rules.js';
 import { createPicture } from '../picture/index.js';
 import { Sound } from '../sound/index.js';
@@ -16,10 +17,14 @@ const HURRY_SECONDS = 30;
 const TUNES = {
   play: 'hall',
   elevator: 'hall',
+  stairs: null,
+  closet: null,
+  leaving: null,
   talk: null,
   meeting: 'meeting',
   five: null,
   car: 'car',
+  sure: 'drinks',
   drinks: 'drinks',
 };
 
@@ -76,7 +81,7 @@ export class Machine {
       this.#sound.stop();
     } else if (this.#started) {
       this.#sound.start();
-      this.#sound.restart(TUNES[this.#game.mode]);
+      this.#sound.restart(tuneFor(this.#game));
     }
   }
 
@@ -108,14 +113,15 @@ export class Machine {
     if (!this.#started) {
       this.#started = true;
       if (this.#soundWanted) this.#sound.start();
-      this.#sound.restart(TUNES.play);
+      this.#sound.restart(tuneFor(this.#game));
       return true;
     }
     const rested = performance.now() - this.#endedAt > PLAY_AGAIN_AFTER;
     if (control === 'jump' && this.#game.isOver && rested) {
-      this.#game = new Game();
+      this.#game = new Game(levelAfter(this.#game));
+      this.#started = this.#game.level.heading > 0; // the way back has something to read first
       this.controls.release();
-      this.#sound.restart(TUNES.play);
+      this.#sound.restart(tuneFor(this.#game));
       return false;
     }
     return true;
@@ -158,7 +164,7 @@ export class Machine {
       game.mode === 'meeting' || (game.mode === 'talk' && !game.conversation.pausing);
     if (somebodyTalks && game.ticks % SYLLABLE_TICKS === 0) this.#sound.effect('blah');
     this.#sound.hurried = game.seconds <= HURRY_SECONDS;
-    this.#sound.play(TUNES[game.mode]);
+    this.#sound.play(tuneFor(game));
   }
 
   /** The buttons say what they would do now. */
@@ -175,8 +181,21 @@ export class Machine {
   }
 }
 
-function jumpWord({ isOver, mode, patience }) {
-  if (isOver) return words.again;
+/** Out to the car, then back for the keys. Whoever stays for drinks tries the same way again. */
+function levelAfter({ level, mode }) {
+  if (mode === 'car') return wayBack;
+  return mode === 'sure' ? wayOut : level;
+}
+
+function tuneFor({ mode, outage }) {
+  return mode === 'play' && outage ? 'outage' : TUNES[mode];
+}
+
+function jumpWord({ closet, isOver, mode, patience }) {
+  if (isOver) return mode === 'car' ? words.goBack : words.again;
+  if (mode === 'stairs') return words.climb;
+  if (mode === 'closet')
+    return { off: words.turnOff, count: words.answer, on: words.turnOn }[closet.step];
   if (mode === 'talk') return patience > 0 ? words.anyway : words.sure;
   if (mode === 'elevator') return words.close;
   if (mode === 'meeting') return words.nod;
@@ -185,6 +204,7 @@ function jumpWord({ isOver, mode, patience }) {
 
 function endingWords({ mode, seconds }) {
   if (mode === 'car') return words.won(seconds);
+  if (mode === 'sure') return words.saidSure;
   return mode === 'drinks' ? words.stayed : '';
 }
 

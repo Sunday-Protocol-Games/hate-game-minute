@@ -20,9 +20,9 @@ export function touchThings(game) {
 
 /** An invitation waits until he is near, hangs for a moment so that he can see it, and drops. */
 export function dropInvitations(game) {
-  const { player } = game;
+  const { level, player } = game;
   for (const invitation of game.invitations) {
-    const distance = invitation.x - player.x;
+    const distance = (invitation.x - player.x) * level.heading;
     if (invitation.state === 'waiting' && game.mode === 'play' && distance > -10 && distance < 82) {
       invitation.state = 'hanging';
       invitation.ticks = INVITATION_WARNING;
@@ -37,7 +37,7 @@ export function dropInvitations(game) {
 }
 
 function touchInvitations(game) {
-  const { player } = game;
+  const { level, player } = game;
   if (player.onPhone) return;
   const head = player.y - (player.ducking ? 15 : 24);
   const caught = game.invitations.find(
@@ -46,8 +46,8 @@ function touchInvitations(game) {
   );
   if (!caught) return;
   caught.state = 'gone';
-  game.loseSeconds(INVITATION_COST, 'invitations');
-  game.say(lines.accepted, 110);
+  game.loseSeconds(INVITATION_COST, level.falling);
+  game.say(level.words.caught, 110);
 }
 
 function touchCans(game) {

@@ -1,8 +1,9 @@
 // Copyright 2026 Sunday Protocol Games
 // SPDX-License-Identifier: Apache-2.0
 
-import { goodbyes, popups, talks } from '../../content/words.js';
+import { popups } from '../../content/words.js';
 import { startConversation } from './conversation.js';
+import { isDoorBetween } from './doors.js';
 import { GROUND } from './rules.js';
 
 const NOTICES = 72;
@@ -27,7 +28,7 @@ export function moveTalkers(game) {
       talker.dazed--;
       continue;
     }
-    if (talker.x < game.leftWall) continue;
+    if (talker.x < game.leftWall || talker.x > game.rightWall) continue;
 
     const touching = isTouching(game, talker);
     if (talker.kind === 'walker') approach(game, talker);
@@ -52,14 +53,17 @@ function approach(game, talker) {
 
   if (Math.abs(distance) > 2) talker.facing = Math.sign(distance);
   const next = talker.x + talker.facing * (game.cake.held ? CAKE_SPEED : WALK_SPEED);
+  const rightmost = Math.min(level.goodbye - 16, game.rightWall - 30);
   const atPit = level.pits.some((pit) => next > pit.x - 5 && next < pit.x + pit.width + 5);
-  if (atPit || next <= game.leftWall + 8 || next >= level.goodbye - 16) return;
+  if (atPit || isDoorBetween(game, talker.x, next)) return;
+  if (next <= game.leftWall + 8 || next >= rightmost) return;
   talker.x = next;
   talker.stride += 0.5;
 }
 
-function isTouching({ player }, talker) {
-  if (talker.kind === 'goodbye') return player.x > talker.x - 9;
+function isTouching({ extensions, level, player }, talker) {
+  if (talker.kind === 'goodbye') return (player.x - talker.x) * level.heading > -9;
+  if (extensions.has('goose')) return false;
   if (player.onPhone || player.immune > 0) return false;
   return Math.abs(player.x - talker.x) < (talker.kind === 'leaner' ? 5 : 6);
 }
@@ -71,13 +75,15 @@ function canStop(player, talker) {
 }
 
 function stop(game, talker) {
-  const { player, talkers } = game;
+  const { level, player, talkers } = game;
   if (talker.kind === 'goodbye') {
-    player.x = talker.x - 9;
+    player.x = talker.x - 9 * level.heading;
     player.chair = null;
-    player.facing = 1;
-    startConversation(game, talker, goodbyes[0]);
+    player.facing = level.heading;
+    startConversation(game, talker, level.words.atTheDoor[0]);
   } else {
+    const isFixed = level.outage && !game.outage;
+    const talks = isFixed ? level.words.fixedTalks : level.words.talks;
     startConversation(game, talker, talks[talkers.indexOf(talker) % talks.length]);
   }
 }

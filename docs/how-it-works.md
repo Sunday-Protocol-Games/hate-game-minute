@@ -42,6 +42,16 @@ task he has been given makes the first number a little worse.
 **The order matters.** Talkers check whether they have reached him before they take their step. The other way
 around, everybody's arms would be half a block longer, and a jump that looks clear would fail now and then.
 
+**There are two levels and one set of rules.** The way back is the same building in the other direction. A level has
+a `heading`, which is 1 or -1, and any rule that means "ahead of him" multiplies by it:
+
+```js
+const distance = (invitation.x - player.x) * level.heading;
+```
+
+The end of the game, in [`sure.js`](../src/game/sure.js), is a small list of scenes. Each runs until it returns the
+name of the next. It never looks at the keys, and that is the joke.
+
 ## 4. The picture
 
 [`src/picture/`](../src/picture/index.js) reads the game and draws all of it, from the back to the front, every

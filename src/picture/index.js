@@ -4,6 +4,7 @@
 import { Camera } from './camera.js';
 import { BLACK } from './colors.js';
 import { drawFigures } from './figures.js';
+import { drawRoom } from './rooms.js';
 import { drawIntro, drawMessage, drawPopups, drawStatus } from './messages.js';
 import { HEIGHT, Pen, WIDTH } from './pen.js';
 import { drawScenery } from './scenery.js';
@@ -24,11 +25,15 @@ export function createPicture(canvas) {
   return function draw(game, { started, touch }) {
     camera.follow(game);
     pen.clear(BLACK);
-    drawScenery(pen, camera, game);
-    drawFigures(pen, camera, game);
+    if (game.stairs || game.closet) {
+      drawRoom(pen, game);
+    } else {
+      drawScenery(pen, camera, game);
+      drawFigures(pen, camera, game);
+    }
     drawPopups(pen, camera, game);
     drawStatus(pen, game);
     if (started) drawMessage(pen, game, touch);
-    else drawIntro(pen, touch);
+    else drawIntro(pen, game, touch);
   };
 }

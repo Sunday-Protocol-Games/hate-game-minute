@@ -34,7 +34,7 @@ test('every figure is a rectangle, in colors that exist', () => {
 });
 
 test('what is said fits on two lines', () => {
-  const said = [words.talks, words.elevatorTalk, words.goodbyes, words.meeting, words.lines];
+  const said = [words.wayOut, words.wayBack, words.elevatorTalk, words.lines];
   for (const text of textsIn(said)) assert.ok(text.length <= 70, text);
 });
 

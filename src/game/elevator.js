@@ -73,7 +73,7 @@ export function arriveInLobby(game) {
   const { level, player } = game;
   game.elevator = null;
   game.mode = 'play';
-  game.leftWall = level.lobby;
+  game.downstairs = true;
   player.x = level.lobby + 14;
   player.y = GROUND;
   player.facing = 1;

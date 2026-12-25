@@ -1,7 +1,7 @@
 // Copyright 2026 Sunday Protocol Games
 // SPDX-License-Identifier: Apache-2.0
 
-import { meeting as meetingWords, popups, screen as words } from '../../content/words.js';
+import { popups, screen as words } from '../../content/words.js';
 import { colors } from '../../content/figures.js';
 import { TICKS_PER_SECOND, TIME_LIMIT } from '../game/rules.js';
 import {
@@ -73,7 +73,7 @@ export function drawPopups(pen, camera, game) {
   const x = camera.toScreen(game.player.x);
   if (game.mode === 'talk') {
     drawLabel(pen, popups.seconds(game.cost), x, 45, WHITE, RED);
-  } else if (game.mode === 'play' || game.mode === 'elevator') {
+  } else if (['play', 'elevator', 'leaving'].includes(game.mode)) {
     const shown = game.popups.slice(-POPUPS_SHOWN);
     for (const [index, { text, kind, ticks }] of shown.entries()) {
       const risen = Math.min(8, (POPUP_TICKS - ticks) / 4);
@@ -92,9 +92,9 @@ function drawLabel(pen, text, center, y, color, background) {
 }
 
 /** Before the first move: what to do, in the words of somebody who is late. */
-export function drawIntro(pen, touch) {
+export function drawIntro(pen, { level }, touch) {
   pen.box(3, 19, 154, 43, BLACK);
-  const [first, ...rest] = words.intro;
+  const [first, ...rest] = level.words.intro;
   const controls = touch ? words.touchControls : words.controls;
   const rows = [
     [first, YELLOW],
@@ -102,7 +102,7 @@ export function drawIntro(pen, touch) {
     ...controls.map((text) => [text, AMBER]),
   ];
   for (const [index, [text, color]] of rows.entries()) pen.centered(text, 21 + index * 7, color);
-  pen.prompt(words.start, BRIGHT_GREEN);
+  pen.prompt(level.words.start, BRIGHT_GREEN);
 }
 
 /** The foot of the picture, and whatever covers the middle of it. */
@@ -110,9 +110,12 @@ export function drawMessage(pen, game, touch) {
   if (game.mode === 'talk') drawConversation(pen, game);
   else if (game.mode === 'elevator') drawElevatorRide(pen, game);
   else if (game.mode === 'meeting') drawMeeting(pen, game);
+  else if (game.mode === 'stairs') pen.prompt(words.climb, BRIGHT_GREEN);
+  else if (game.mode === 'closet') drawClosetPrompt(pen, game);
   else if (game.mode === 'five') drawFive(pen);
   else if (game.isOver) drawEnding(pen, game);
   else drawSpeech(pen, game, touch);
+  if (game.leaving?.scene === 'desk') pen.centered(words.update, 24, PALE);
 }
 
 function drawConversation(pen, { conversation, patience }) {
@@ -126,7 +129,28 @@ function drawElevatorRide(pen, { elevator, speech }) {
   else if (speech) pen.subtitle(speech.text, PALE);
 }
 
-function drawSpeech(pen, { cake, patience, speech }, touch) {
+function drawClosetPrompt(pen, { closet }) {
+  const { knock, step } = closet;
+  if (step === 'count') {
+    if (knock) {
+      pen.box(0, 88, WIDTH, 8, BLACK);
+      pen.centered(knock.text, 89, THEIR_WORDS);
+      pen.prompt(words.answerDoor, PINK);
+    } else {
+      pen.subtitle(words.counting, PALE);
+    }
+    return;
+  }
+  if (step === 'off') pen.centered(words.closet, 22, PALE);
+  pen.prompt(step === 'off' ? words.turnOff : words.turnOn, BRIGHT_GREEN);
+}
+
+function drawSpeech(pen, game, touch) {
+  const { cake, patience, speech } = game;
+  if (game.waitingAt && !game.waitingAt.dead) {
+    pen.subtitle(words.holdStill, BRIGHT_GREEN);
+    return;
+  }
   if (speech?.text) {
     if (speech.who === 'place') pen.prompt(speech.text, YELLOW);
     else pen.subtitle(speech.text, speech.who === 'player' ? PALE : THEIR_WORDS);
@@ -155,7 +179,8 @@ function drawMeeting(pen, game) {
   const [text, color] = meetingPrompt(meeting);
   pen.centered(text, 42, color);
   drawLabel(pen, popups.seconds(game.cost), WIDTH / 2, 53, WHITE, RED);
-  pen.subtitle(meeting.repeating ? meetingWords.repeat : meeting.item.text, THEIR_WORDS);
+  const said = game.level.words.meeting;
+  pen.subtitle(said[meeting.repeating ? 'repeat' : meeting.item.says], THEIR_WORDS);
 }
 
 function drawCaller(pen, x, speaking) {
@@ -184,10 +209,10 @@ function drawFive(pen) {
 }
 
 function drawEnding(pen, game) {
-  const won = game.mode === 'car';
+  const { title, but, color, next } = endingOf(game);
   pen.box(4, 20, 152, 72, BLACK);
-  pen.centered(won ? words.won : words.stayed, 23, won ? BRIGHT_GREEN : PINK, 2);
-  pen.centered(won ? words.wonBut(game.seconds) : words.stayedFor, 36, YELLOW);
+  pen.centered(title, 23, color, 2);
+  pen.centered(but, 36, YELLOW);
 
   pen.centered(words.whereItWent, 45, TAN);
   for (const [index, [reason, ticks]] of Object.entries(timeSpent(game)).entries()) {
@@ -199,8 +224,20 @@ function drawEnding(pen, game) {
     pen.text(amount, 148 - widthOf(amount), y, PALE);
   }
 
-  pen.centered(words.totals(game), 85, DIM);
-  pen.prompt(words.again, BRIGHT_GREEN);
+  const helped = game.extensions.size > 0;
+  pen.centered(helped ? words.helped : words.totals(game), 85, helped ? AMBER : DIM);
+  pen.prompt(next, BRIGHT_GREEN);
+}
+
+function endingOf({ level, mode, seconds }) {
+  if (mode === 'car') {
+    const but = words.wonBut(seconds);
+    return { title: words.won, but, color: BRIGHT_GREEN, next: words.goBack };
+  }
+  if (mode === 'sure') {
+    return { title: words.saidSure, but: words.saidSureBut, color: PINK, next: words.again };
+  }
+  return { title: words.stayed, but: level.words.stayedFor, color: PINK, next: words.again };
 }
 
 /** Whatever wasn't taken from him, he spent on leaving. */

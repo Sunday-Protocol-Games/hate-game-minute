@@ -8,6 +8,7 @@ import { effects } from './effects.js';
 const SOON = 0.05;
 const LOOK_AHEAD = 0.14;
 const CHECK_EVERY = 40; // milliseconds
+const HALLWAYS = ['hall', 'outage'];
 const HURRY = 0.68;
 
 /** The music and the effects. Until `start` is called, which needs a key press or a tap, it is silent. */
@@ -88,7 +89,7 @@ export class Sound {
         return;
       }
       this.#playStep(tune);
-      const hurry = this.#tune === 'hall' && this.hurried;
+      const hurry = HALLWAYS.includes(this.#tune) && this.hurried;
       this.#nextStepAt += tune.step * (hurry ? HURRY : 1);
       this.#step++;
     }

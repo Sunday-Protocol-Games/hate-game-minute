@@ -1,19 +1,19 @@
 // Copyright 2026 Sunday Protocol Games
 // SPDX-License-Identifier: Apache-2.0
 
-import { lines, meeting as words, popups } from '../../content/words.js';
+import { lines, popups } from '../../content/words.js';
 import { GROUND } from './rules.js';
 
 const PATIENCE_COST = 0.0025;
 const NODDED = 30;
 const REPEATED = 110;
 
-// A nod gets the meeting over with sooner. Any movement at "Who wants to take this one?" is a yes.
+// `says` is a name in the words of the level. A nod gets the meeting over with sooner. Any movement at "Who wants to take this one?" is a yes.
 const agenda = [
-  { text: words.waiting, ticks: 120 },
-  { text: words.screen, ticks: 100, jump: 'nod' },
-  { text: words.volunteer, ticks: 110, jump: 'volunteer' },
-  { text: words.sense, ticks: 100, jump: 'nod' },
+  { says: 'waiting', ticks: 120 },
+  { says: 'screen', ticks: 100, jump: 'nod' },
+  { says: 'volunteer', ticks: 110, jump: 'volunteer' },
+  { says: 'sense', ticks: 100, jump: 'nod' },
 ];
 
 export function fallIntoMeeting(game, pit) {
@@ -69,12 +69,13 @@ function answer(game) {
 }
 
 function climbOut(game) {
-  const { meeting, player } = game;
-  player.x = meeting.pit.x + meeting.pit.width + 9;
+  const { level, meeting, player } = game;
+  const { pit } = meeting;
+  player.x = level.heading > 0 ? pit.x + pit.width + 9 : pit.x - 9;
   player.y = GROUND;
   player.speedX = 0;
   player.speedY = 0;
-  player.facing = 1;
+  player.facing = level.heading;
   player.immune = 110;
   game.meeting = null;
   game.mode = 'play';

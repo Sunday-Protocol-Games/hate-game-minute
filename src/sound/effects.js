@@ -69,6 +69,9 @@ export const effects = {
   meeting(chip, time) {
     chip.beep(700, time, 0.6, 0.9, 164);
   },
+  knock(chip, time) {
+    for (let i = 0; i < 3; i++) chip.noise(time + i * 0.14, 0.05, 1);
+  },
   nod(chip, time) {
     chip.beep(262, time, 0.08, 0.7);
   },

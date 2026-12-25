@@ -11,12 +11,11 @@ export class Camera {
   #position = 0;
   left = 0;
 
-  follow({ leftWall, level, player }) {
+  follow({ downstairs, level, player }) {
     // Upstairs and downstairs are side by side in the level, and neither may show the other.
     const divide = level.lobby - LOBBY_EDGE;
-    const upstairs = leftWall === 0;
-    const lowest = upstairs ? 0 : divide;
-    const highest = upstairs ? divide - WIDTH : level.length - WIDTH;
+    const lowest = downstairs ? divide : 0;
+    const highest = (downstairs ? level.length : divide) - WIDTH;
     const keepWithin = (x) => Math.max(lowest, Math.min(highest, x));
 
     const target = keepWithin(player.x - (player.facing > 0 ? 54 : 86));
