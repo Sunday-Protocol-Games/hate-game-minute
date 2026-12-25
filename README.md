@@ -11,7 +11,7 @@ It's Friday, you have two minutes, and everybody wants a word.
 
 This is a blocky side-scroller about leaving work. Run, jump over your colleagues, duck under their arms, and wait
 for a pause to say "anyway". Then you remember your keys, the network goes down, and you have to go back in. Nobody can
-lose: at five o'clock, there are drinks. For mature audiences, 13 and up.
+lose: at five o'clock, there are drinks. For (im)mature audiences, 13 and up.
 
 It's one of the games of the tabletop roleplaying game
 [Humans & Tax Evasion](https://humansandtaxevasion.com)™, in which demons play humans.
