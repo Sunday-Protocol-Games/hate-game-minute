@@ -1,4 +1,4 @@
-// Copyright 2026 Sunday Protocol Games
+// Copyright 2027 Sunday Protocol Games
 // SPDX-License-Identifier: Apache-2.0
 
 // A bad sound chip, on purpose. The consoles of the 1970s made a note by dividing one fixed number by

@@ -1,4 +1,4 @@
-// Copyright 2026 Sunday Protocol Games. All rights reserved: see LICENSE.md.
+// Copyright 2027 Sunday Protocol Games. All rights reserved: see LICENSE.md.
 
 // Every figure is a drawing in letters: one letter is one block, and a dot is nothing.
 // `colors` says what each letter stands for.

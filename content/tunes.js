@@ -1,4 +1,4 @@
-// Copyright 2026 Sunday Protocol Games. All rights reserved: see LICENSE.md.
+// Copyright 2027 Sunday Protocol Games. All rights reserved: see LICENSE.md.
 
 // Each number is a note, as on a MIDI keyboard, and 0 is a rest. `step` is how many seconds one lasts.
 // The bass is an octave too high, because the chip can't go any lower.

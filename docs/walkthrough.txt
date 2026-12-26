@@ -362,11 +362,14 @@
  13. LEGAL                                                              [LEGL]
 -------------------------------------------------------------------------------
 
-    Copyright 2026 Sunday Protocol Games. All rights reserved.
+    Copyright 2027 Sunday Protocol Games. All rights reserved.
 
     Got a Minute? is free, and is one of the games of the tabletop
-    roleplaying game Humans & Tax Evasion, for (im)mature audiences, 13 and
-    up. https://humansandtaxevasion.com
+    roleplaying game Humans & Tax Evasion. https://humansandtaxevasion.com
+
+    For mature audiences, 18 and up.*
+    *There is nothing in here that would harm a 13-year-old. They just have
+    not suffered enough to enjoy it.
 
 ===============================================================================
                                    Anyway.

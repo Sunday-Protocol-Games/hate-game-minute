@@ -1,6 +1,6 @@
 # License scope
 
-Copyright 2026 Sunday Protocol Games, the name under which David Singer publishes games
+Copyright 2027 Sunday Protocol Games, the name under which David Singer publishes games
 
 ## Code
 
