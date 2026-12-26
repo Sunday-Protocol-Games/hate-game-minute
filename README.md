@@ -36,7 +36,8 @@ npm run build    # writes dist/, which any web server can serve
 
 The code is meant to be read. It's plain JavaScript, with no framework, no game engine and no packages: the
 picture is drawn in blocks, the sound is made from square waves, and the old television is a shader.
-[How it works](docs/how-it-works.md) is a tour, and there are [cheat codes](docs/extensions.md).
+[How it works](docs/how-it-works.md) is a tour, and there are [cheat codes](docs/extensions.md) and a
+[walkthrough](docs/walkthrough.txt), which gives away the ending.
 
 | Folder         | What's in it                                                      |
 | -------------- | ----------------------------------------------------------------- |

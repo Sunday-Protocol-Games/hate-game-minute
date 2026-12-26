@@ -1,0 +1,373 @@
+===============================================================================
+
+        GOT  A  MINUTE?
+        A Humans & Tax Evasion Adventure
+
+        COMPLETE WALKTHROUGH, THERE AND BACK, IN FOUR MINUTES
+
+        Game version 0.5.0       Guide version 1.0
+        Plays in a browser       Free
+
+===============================================================================
+
+    I made the game, so this guide has an unfair advantage. It also gives away
+    the ending. The ending is the best part, so play it once first.
+
+-------------------------------------------------------------------------------
+ CONTENTS                              (search for the code in brackets)
+-------------------------------------------------------------------------------
+
+    1. What you are doing ................... [WHAT]
+    2. Keys ................................. [KEYS]
+    3. How to be left alone ................. [ALON]
+    4. Patience, tasks and cake ............. [PATI]
+    5. How to read the maps ................. [MAPS]
+    6. The way out .......................... [WAY1]
+    7. The way back in ...................... [WAY2]
+    8. The meeting .......................... [MEET]
+    9. Extensions (cheat codes) ............. [CHEA]
+   10. The endings .......................... [ENDS]
+   11. Questions ............................ [QUES]
+   12. Version history ...................... [VERS]
+   13. Legal ................................ [LEGL]
+
+-------------------------------------------------------------------------------
+ 1. WHAT YOU ARE DOING                                                  [WHAT]
+-------------------------------------------------------------------------------
+
+    It's Friday, it's two minutes to five, and your car is at the other end
+    of the building. Everybody between you and it would like a word.
+
+    You can't die, and you can't really lose. If the clock gets to five,
+    there are drinks, and you have to stay for them.
+
+    When you get to the car, you find out that your keys are on your desk.
+    That is the second half of the game.
+
+-------------------------------------------------------------------------------
+ 2. KEYS                                                                [KEYS]
+-------------------------------------------------------------------------------
+
+    Left, right     run
+    Up, or Space    jump. Also "anyway", "nod" and most other things
+    Down            duck
+    X               pretend to be on the phone. Also eat
+
+    W A S D works too. On a phone, there's a stick and two buttons, and the
+    buttons say what they would do now.
+
+-------------------------------------------------------------------------------
+ 3. HOW TO BE LEFT ALONE                                                [ALON]
+-------------------------------------------------------------------------------
+
+    JUMP OVER       Anybody who walks up to you. Start a little early.
+    DUCK UNDER      Anybody leaning on a wall with an arm across the hall.
+    PHONE           Hold X. Nobody stops you, except a goose, and nothing drops
+                    on you. You walk at half speed, and it takes your Patience:
+                    from full, you get about seven seconds.
+    PAIR OFF        Lead two of them into each other. They'll talk to each
+                    other for the rest of the game.
+    CHAIR           Land on one and it rolls, and it goes through people.
+
+    If you're caught, let them talk. They stop for breath at the end of each
+    sentence, and then you jump, to say "anyway". Jump in the middle, and
+    they start again from the beginning. You can be a fifth of a second
+    early, and no more.
+
+    They have three sentences. If you never say "anyway", they give you a
+    task and go away.
+
+    For about two seconds after a chat nobody can stop you. Run.
+
+-------------------------------------------------------------------------------
+ 4. PATIENCE, TASKS AND CAKE                                            [PATI]
+-------------------------------------------------------------------------------
+
+    You have 5.00 Patience. Chats, meetings and the phone use it up. Every
+    energy drink gives you 2.00 back. At 0.00 you can't say "anyway". All
+    you can say is "sure", and you get a task.
+
+    Each task makes your jumps a bit lower. Two don't matter much. Don't
+    collect them.
+
+    Somebody will give you cake. You can't refuse it. While you have it you
+    can't jump as high, and people come at you faster. Hold X to eat it,
+    when nobody is near. It takes a second or so, and gives you 1.00
+    Patience. It was carrot.
+
+-------------------------------------------------------------------------------
+ 5. HOW TO READ THE MAPS                                                [MAPS]
+-------------------------------------------------------------------------------
+
+    Each map has three rows: what drops from the ceiling, who is in the
+    hall, and the floor.
+
+    !  something drops here      w  somebody who walks up to you
+    _  floor                     L  somebody leaning on a wall
+    U  a hole, with a meeting    B  somebody saying goodbye
+    c  energy drink              G  goose
+    h  chair with wheels         E  elevator
+    %  cake                      D  a door that wants your badge
+    $  your car
+
+    Left is left. On the way out you go from left to right, and on the way
+    back from right to left. The clock beside each name is what a good run
+    has when it gets there.
+
+-------------------------------------------------------------------------------
+ 6. THE WAY OUT                                                         [WAY1]
+-------------------------------------------------------------------------------
+
+  YOUR DESK                               2:00
+
+                           !    !           !       !                   !
+                  w                              w      w          L
+  __________________________________UUU_______________________c_______________
+
+    One person, then a hole. You can jump this hole. The next two people are
+    close together, so jump the first and let them find each other.
+
+    Things hang from the ceiling for a moment before they drop. If you see
+    one just in front of you, stop, and let it land. Each one costs 5
+    seconds.
+
+    Then a drink, which you don't need yet, and somebody with an arm out.
+    Duck.
+
+  THE BREAK ROOM                          1:45
+
+
+           %       w     w
+  ____________________________c_
+
+    Cake. Eat it straight away: the next people are a little way off. The
+    drink is at the far end.
+
+  ACCOUNTS                                1:38
+
+     !        !                !      !
+                                  w
+  ______h____________UUUUUU_____________
+
+    The second hole is too wide to jump. That's what the chair is for. Jump
+    onto the chair, let it roll, and jump again when you get to the edge.
+
+    If you miss the chair, or fall off it, you'll be in the meeting. See
+    [MEET]. You come out on the far side, so it isn't the worst thing that
+    could happen. It's about ten seconds.
+
+  THE FLOOR IS WET                        1:26
+
+              !
+        w
+  __________________UUU_____
+
+    You keep sliding after you let go. Stop early for whatever is dropping,
+    and run at the hole, which you can jump.
+
+  THE ELEVATOR                            1:14
+
+             !      !
+        L       w         E
+  __c___________________________
+
+    A drink, then duck, then one more person.
+
+    In the elevator, somebody is running for the doors. Jump presses the
+    button. Press it four times and the doors shut in their face. Three
+    isn't enough, and then you ride down with them.
+
+  THE LOBBY                               1:04
+
+           !            !
+             w     w               B
+  ______h__________________c______________
+
+    Get on the chair. It takes you through both of the people. Take the
+    drink.
+
+    You can't avoid the goodbye. It has four parts, and wants an "anyway"
+    for each of them, and the first one sounds like the last. Allow five
+    seconds.
+
+  THE PARKING LOT                         0:54
+
+
+                  G                 G              $
+  ______________________________________________________
+
+    Two geese. Jump over them. A goose costs 5 seconds, and you can't say
+    "anyway" to one.
+
+    At the car, a good run has 0:45 left. You can stop here. Nobody does.
+
+-------------------------------------------------------------------------------
+ 7. THE WAY BACK IN                                                     [WAY2]
+-------------------------------------------------------------------------------
+
+    The network is down, so the clock says 2:00 again. It's the same
+    building from right to left, with new people. Everybody thinks that you
+    can fix it.
+
+  THE PARKING LOT                         2:00
+
+
+                  G                 G              $
+  ______________________________________________________
+
+    The same two geese.
+
+  THE LOBBY                               1:52
+
+                !               !
+           w         w     w       B
+  ______c________________h________________
+
+    The goodbye is now a hello, and has three parts. Then take the chair.
+
+    The elevator needs the network, so it's the stairs. There are twelve,
+    and each jump is one. If you don't press anything, he climbs by himself,
+    and it takes ten seconds.
+
+  THE ELEVATOR                            1:41
+
+                 !
+  D     L   w             E
+  c_____________________________
+
+    Duck, and then there's a door, which wants to read your badge. Let go of
+    everything until it beeps, which takes a bit more than a second. If you
+    move, it starts again. This is the same on every door, and it feels much
+    longer than it is.
+
+  THE FLOOR IS WET                        1:34
+
+           !      !
+       w      w
+  __________________UUU_____
+
+    The hole comes first now.
+
+  ACCOUNTS                                1:19
+
+            !                         !
+  D            w
+  ___________________UUUUUU_______h_____
+
+    The chair is just before the wide hole. Get on it, and jump at the edge.
+    There's another door at the end.
+
+  THE BREAK ROOM                          1:11
+
+                !          !
+    L         w     w
+  ____________________________c_
+
+    Two people, and then somebody to duck under. There is no cake left.
+
+  YOUR DESK                               1:04
+
+                      !       !                                !          !
+                 w        w                      D         w      w
+  __________________________________UUU_____________________________c_________
+
+    The door in this hall never opens. You end up in the server closet next
+    to it.
+
+        Jump to turn it off.
+        Count to ten. That is, do nothing. It counts by itself.
+        Jump to turn it on.
+
+    People knock at two, five and eight. Don't answer. If you press jump you
+    lose count, and if somebody was knocking you also get a task.
+
+    After that it's one more hole and two more people, and you're at your
+    desk. A good run has 0:42 left.
+
+-------------------------------------------------------------------------------
+ 8. THE MEETING                                                         [MEET]
+-------------------------------------------------------------------------------
+
+    The clock runs twice as fast in here.
+
+    1. "Let's give it another minute..."   Do nothing.
+    2. "Can everybody see my screen?"      Jump, to nod.
+    3. "Who wants to take this one?"       DON'T MOVE. If you jump, it's yours.
+    4. "Does that make sense?"             Jump, to nod.
+
+    If you nod both times, it costs about 10 seconds. If you don't, it all
+    gets explained again, and it costs about 22.
+
+    On the way back they say different things, and the answers are the same.
+
+-------------------------------------------------------------------------------
+ 9. EXTENSIONS (CHEAT CODES)                                            [CHEA]
+-------------------------------------------------------------------------------
+
+    He's pretending to be on the phone anyway. Hold X, and press these one
+    after another. It uses up Patience, so be quick.
+
+    DOWN  DOWN  LEFT  RIGHT      The clock goes to lunch, and stays there.
+    DOWN  DOWN  DOWN  LEFT       You never run out of Patience.
+    DOWN  LEFT  DOWN  RIGHT      You're a goose. Nobody stops a goose,
+                                 except to say goodbye.
+    DOWN  RIGHT  DOWN  LEFT      The shuttle. Straight to the end.
+    DOWN  DOWN  RIGHT  LEFT      Human Resources. You get five tasks.
+
+    The count at the end says that you had help.
+
+-------------------------------------------------------------------------------
+ 10. THE ENDINGS                                                        [ENDS]
+-------------------------------------------------------------------------------
+
+    DRINKS          The clock got to five. You stay.
+
+    THE CAR         You got out. Jump to go back in for your keys.
+
+    SURE            You have your keys. You get to the car. You're standing at
+                    the car, and somebody says, "Got a minute?"
+
+                    You can press anything you like. He says "sure".
+
+    That's the only ending with the keys. There isn't a better one.
+
+-------------------------------------------------------------------------------
+ 11. QUESTIONS                                                          [QUES]
+-------------------------------------------------------------------------------
+
+    Q. How do I stop him from saying "sure"?
+    A. You don't.
+
+    Q. What's under the building?
+    A. Meetings.
+
+    Q. How good do I have to be?
+    A. We made a pretend player that misses a third of its jumps and forgets
+       what it's doing. It gets out three times in four, and back to its desk
+       two times in five.
+
+    Q. Can I get out without talking to anybody?
+    A. Only until the goodbye.
+
+    Q. What does the snail do?
+    A. It's going home as well.
+
+-------------------------------------------------------------------------------
+ 12. VERSION HISTORY                                                    [VERS]
+-------------------------------------------------------------------------------
+
+    1.0   First version.
+
+-------------------------------------------------------------------------------
+ 13. LEGAL                                                              [LEGL]
+-------------------------------------------------------------------------------
+
+    Copyright 2026 Sunday Protocol Games. All rights reserved.
+
+    Got a Minute? is free, and is one of the games of the tabletop
+    roleplaying game Humans & Tax Evasion, for (im)mature audiences, 13 and
+    up. https://humansandtaxevasion.com
+
+===============================================================================
+                                   Anyway.
+===============================================================================
