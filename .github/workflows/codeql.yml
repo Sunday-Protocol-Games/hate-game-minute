@@ -8,6 +8,7 @@ on:
   pull_request:
   schedule:
     - cron: '20 9 * * 1'
+  workflow_dispatch: # by hand
 
 permissions:
   contents: read
