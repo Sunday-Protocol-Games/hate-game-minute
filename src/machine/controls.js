@@ -26,15 +26,16 @@ function controlFor(event) {
 }
 
 /**
- * `onPress` is told about each press, and may return false to keep it from the game. All listeners
- * end when `signal` is aborted.
+ * `onPress` is told about each press, and may return false to keep it from the game. While `isHeld`,
+ * nothing is heard. All listeners end when `signal` is aborted.
  */
 export class Controls {
   #held = {};
   #pressed = {};
 
-  constructor({ stick, knob, jump, phone }, { onPress, signal }) {
+  constructor({ stick, knob, jump, phone }, { onPress, isHeld, signal }) {
     this.onPress = onPress;
+    this.isHeld = isHeld;
     this.signal = signal;
     this.stick = stick;
     this.knob = knob;
@@ -63,7 +64,13 @@ export class Controls {
   }
 
   #on(target, types, listener) {
-    for (const type of types) target.addEventListener(type, listener, { signal: this.signal });
+    for (const type of types) {
+      const isLettingGo = ['keyup', 'pointerup', 'pointercancel', 'blur'].includes(type);
+      const hear = (event) => {
+        if (isLettingGo || !this.isHeld()) listener(event);
+      };
+      target.addEventListener(type, hear, { signal: this.signal });
+    }
   }
 
   #listenToKeys() {

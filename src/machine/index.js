@@ -31,14 +31,15 @@ const TUNES = {
 /**
  * Runs the game in any cabinet that has the parts for it: a canvas, `stick` with its `knob`, the
  * buttons `jump` and `phone`, and `status`, which a screen reader reads out. `createGlass` puts the
- * picture on the canvas: see src/glass/.
+ * picture on the canvas: see src/glass/. `awake` is for a page where somebody has already pressed
+ * something to get here, so that the sound needn't wait for another press.
  */
 export class Machine {
   #parts;
   #touch = matchMedia('(pointer: coarse)').matches;
   #game = new Game();
   #started = false;
-  #paused = document.hidden;
+  #held = false; // by whoever has opened a menu over it
   #endedAt = 0;
   #lastFrameAt = 0;
   #ticksOwed = 0;
@@ -47,7 +48,17 @@ export class Machine {
   #soundWanted;
   #listeners = new AbortController();
 
-  constructor({ screen, createGlass, stick, knob, jump, phone, status, sound = true }) {
+  constructor({
+    screen,
+    createGlass,
+    stick,
+    knob,
+    jump,
+    phone,
+    status,
+    sound = true,
+    awake = false,
+  }) {
     this.#parts = { jump, phone, status };
     this.#soundWanted = sound;
 
@@ -56,9 +67,14 @@ export class Machine {
     this.glass = createGlass(screen, picture);
     this.controls = new Controls(
       { stick, knob, jump, phone },
-      { onPress: (control) => this.#press(control), signal: this.#listeners.signal },
+      {
+        onPress: (control) => this.#press(control),
+        isHeld: () => this.#held,
+        signal: this.#listeners.signal,
+      },
     );
     this.#listenToPage();
+    if (awake && sound) this.#sound.start();
 
     this.#frame = requestAnimationFrame((now) => {
       this.#lastFrameAt = now;
@@ -79,10 +95,21 @@ export class Machine {
     this.#soundWanted = on;
     if (!on) {
       this.#sound.stop();
-    } else if (this.#started) {
+    } else {
       this.#sound.start();
-      this.#sound.restart(tuneFor(this.#game));
+      if (this.#started) this.#sound.restart(tuneFor(this.#game));
     }
+    if (this.#paused) this.#sound.pause();
+  }
+
+  /**
+   * For a menu that opens over the game. Time stops, and the sound, and nothing that's pressed is the
+   * game's, until `pause(false)`.
+   */
+  pause(on) {
+    if (this.#held === on) return;
+    this.#held = on;
+    this.#settle();
   }
 
   stop() {
@@ -92,15 +119,20 @@ export class Machine {
     this.glass.stop();
   }
 
+  get #paused() {
+    return this.#held || document.hidden;
+  }
+
+  /** After anything that pauses it, or stops pausing it. */
+  #settle() {
+    this.controls.release();
+    if (this.#paused) this.#sound.pause();
+    else this.#sound.resume();
+  }
+
   #listenToPage() {
     const { signal } = this.#listeners;
-    const onVisibilityChange = () => {
-      this.#paused = document.hidden;
-      this.controls.release();
-      if (this.#paused) this.#sound.pause();
-      else this.#sound.resume();
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange, { signal });
+    document.addEventListener('visibilitychange', () => this.#settle(), { signal });
 
     // Some phones allow sound only from the moment that a finger lifts.
     for (const type of ['pointerup', 'touchend', 'keydown']) {

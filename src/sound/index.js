@@ -11,7 +11,7 @@ const CHECK_EVERY = 40; // milliseconds
 const HALLWAYS = ['hall', 'outage'];
 const HURRY = 0.68;
 
-/** The music and the effects. Until `start` is called, which needs a key press or a tap, it is silent. */
+/** The music and the effects. Until `start` is called it is silent, and until somebody has pressed something. */
 export class Sound {
   hurried = false;
   #chip = null;
@@ -51,7 +51,7 @@ export class Sound {
   }
 
   resume() {
-    if (this.#playing && this.#chip.audio.state === 'suspended') void this.#chip.audio.resume();
+    if (this.#playing && this.#chip.audio.state !== 'running') void this.#chip.audio.resume();
   }
 
   /** `name` is a tune in content/tunes.js, or null for none. A tune already playing goes on. */
