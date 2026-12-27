@@ -25,6 +25,17 @@ It's one of the games of the tabletop roleplaying game
   <img src="art/elevator.png" alt="Waiting for the elevator to close, while somebody runs for it" width="312">
 </p>
 
+## The manual
+
+<p align="center">
+  <img src="art/manual.jpg" alt="The manual, a card folded in three. On the front, a bearded man runs down an office corridor while a demon leans out of every cubicle. Behind it, a large friendly demon with a mug of coffee blocks the way and asks: Got a minute? Inside are six safety-card pictures, the keys, and a map of the way out" width="940">
+</p>
+
+There's a [manual](manual/got-a-minute-manual.pdf), as there used to be one in the box. Nobody has time to read one, so
+it's a single card, like the one in the seat pocket of an airplane, and reading it takes two minutes. Somebody will stop
+you when you open it. There's also a [sheet](manual/got-a-minute-manual-sheet.pdf) to print, on both sides, flipped on the
+short edge, and fold in three.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 22 or later. There is nothing to install.
@@ -51,6 +62,7 @@ picture is drawn in blocks, the sound is made from square waves, and the old tel
 | `src/machine/` | The keys, the stick, and the loop that runs it all                |
 | `content/`     | The writing, the figures and the tunes                            |
 | `art/`         | The box, the logos and the screenshots                            |
+| `manual/`      | The printed manual, to read or to fold                            |
 | `test/`        | Plays the game several hundred times, well and badly              |
 
 ## Rules for changing it
